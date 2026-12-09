@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/avatar.png">
+<meta name="robots" content="noindex, nofollow">
+<title>Brau Group · Prototipo del perfil de Instagram</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#1c1a19;color:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.phone{position:relative;width:390px;height:min(844px,100dvh);background:#fff;overflow:hidden;border-radius:36px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+@media (max-width:500px){.phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}}
+.tag{position:fixed;left:16px;bottom:14px;color:#beb6ae;font-size:12px;letter-spacing:.04em}
+@media (max-width:900px){.tag{display:none}}
+.view{position:absolute;inset:0;display:none;flex-direction:column;background:#fff}
+.view.on{display:flex}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.top{height:52px;flex:none;display:flex;align-items:center;padding:0 12px;gap:12px;border-bottom:.5px solid #dbdbdb;background:#fff}
+.top h1{font-size:18px;font-weight:700;flex:1}
+.top .mid{flex:1;text-align:center;line-height:1.15;margin-right:36px}
+.top .mid small{display:block;font-size:11px;font-weight:600;color:#737373;letter-spacing:.02em}
+.top .mid b{font-size:16px}
+.ic{width:24px;height:24px;flex:none;display:block}
+.nav{height:52px;flex:none;display:flex;align-items:center;justify-content:space-around;border-top:.5px solid #dbdbdb;background:#fff}
+.nav.dark{background:#000;border-color:#262626;color:#fff}
+.ava{border-radius:50%;background:#2c2927;display:flex;align-items:center;justify-content:center;flex:none}
+.ava img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.head{display:flex;align-items:center;gap:20px;padding:14px 16px 12px}
+.head .name{font-size:14px;font-weight:600;margin-bottom:8px}
+.stats{display:flex;gap:18px}
+.stats b{display:block;font-size:16px;font-weight:600}
+.stats span{font-size:13px}
+.bio{padding:0 16px 12px;font-size:14px;line-height:19px}
+.bio .cat{color:#737373;font-size:13px}
+.bio a{color:#00376b;font-weight:600;text-decoration:none;display:inline-flex;gap:4px;align-items:center}
+.btns{display:flex;gap:6px;padding:0 16px 14px}
+.btns button{flex:1;height:34px;border-radius:9px;background:#efefef;font-size:14px;font-weight:600}
+.btns .pri{background:#0095f6;color:#fff}
+.btns .sq{flex:none;width:34px;display:flex;align-items:center;justify-content:center}
+.tabs{display:flex}
+.tabs div{flex:1;height:44px;display:flex;align-items:center;justify-content:center;color:#8e8e8e}
+.tabs div.on{color:#000;border-bottom:1.5px solid #000}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
+.tile{position:relative;aspect-ratio:4/5;background:#efefef center/cover;cursor:pointer;display:block;width:100%}
+.tile svg{position:absolute;top:7px;right:7px;width:16px;height:16px;color:#fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.4))}
+.tile svg.pin{right:27px}
+.phead{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.phead div.u{flex:1;line-height:1.2}
+.phead b{font-size:14px;font-weight:600;display:block}
+.phead span{font-size:12px}
+.media{position:relative;aspect-ratio:4/5;background:#efefef}
+.track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;user-select:none;-webkit-user-drag:none}
+.count{position:absolute;top:12px;right:12px;background:rgba(18,18,18,.7);color:#fff;font-size:12px;font-weight:500;padding:5px 9px;border-radius:14px}
+.dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}
+.dots i.on{background:#fff}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center}
+.arrow.l{left:8px}.arrow.r{right:8px}
+.arrow svg{width:14px;height:14px}
+@media (hover:none){.arrow{display:none}}
+.acts{display:flex;align-items:center;gap:14px;padding:10px 12px 6px}
+.acts .a{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600}
+.acts .sp{flex:1}
+.cap{padding:0 12px;font-size:14px;line-height:19px;white-space:pre-line;cursor:pointer}
+.cap b{font-weight:600}
+.cap .more{color:#737373}
+.meta{padding:6px 12px 0;font-size:14px;color:#737373}
+.meta.date{font-size:12px;padding-bottom:18px}
+#reel{background:#000;color:#fff}
+.stage{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000}
+.stage video,.stage img.poster{max-width:100%;max-height:100%;aspect-ratio:9/16;height:100%;object-fit:contain;display:block}
+.stage img.poster{object-fit:cover}
+.shade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none}
+.rtop{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:12px;padding:0 12px;background:linear-gradient(rgba(0,0,0,.45),transparent);z-index:3}
+.rtop b{font-size:22px}
+.racts{position:absolute;right:12px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:18px;z-index:2;font-size:12px;font-weight:600;text-align:center}
+.racts .ic{width:28px;height:28px;margin:0 auto 4px}
+.rinfo{position:absolute;left:4px;bottom:8px;width:calc(100% - 78px);z-index:2;padding:8px;border-radius:12px;max-height:75%;overflow-y:auto;scrollbar-width:none}
+.rinfo.open{background:rgba(0,0,0,.55)}
+.ru{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ru b{font-size:14px;font-weight:600}
+.ru span{border:1px solid rgba(255,255,255,.8);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.rinfo .cap{padding:0}
+.rinfo .cap .more{color:rgba(255,255,255,.7)}
+.aud{display:flex;align-items:center;gap:5px;font-size:12px;margin-top:10px}
+.aud svg{width:13px;height:13px}
+.mute{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;pointer-events:none;z-index:2}
+.mute.show{opacity:1}
+.mute svg{width:28px;height:28px}
+.note{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);width:78%;text-align:center;background:rgba(0,0,0,.6);border:1px solid #f7db9b;border-radius:16px;padding:18px 20px;z-index:2}
+.note svg{width:44px;height:44px;margin-bottom:10px}
+.note b{display:block;font-size:15px;font-weight:600;margin-bottom:8px}
+.note p{font-size:12px;line-height:17px;opacity:.85}
+
+.hls{display:flex;gap:14px;padding:2px 16px 16px;overflow-x:auto;scrollbar-width:none}
+.hl{flex:none;width:76px;text-align:center;font-size:12px;line-height:15px;cursor:pointer}
+.hl i{display:block;width:72px;height:72px;margin:0 auto 6px;border-radius:50%;background:#3f2224;box-shadow:0 0 0 3px #fff,0 0 0 4px #dbdbdb}
+#story{background:#000;color:#fff}
+.sbox{position:relative;flex:1;overflow:hidden;background:#000}
+.sbox img{width:100%;height:100%;object-fit:cover;display:block}
+.sbars{position:absolute;top:10px;left:8px;right:8px;display:flex;gap:4px;z-index:3}
+.sbars i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.sbars i b{display:block;height:100%;width:0;background:#fff}
+.sbars i.done b{width:100%}
+.shead{position:absolute;top:20px;left:0;right:0;display:flex;align-items:center;gap:8px;padding:8px 12px;z-index:3;font-size:14px}
+.shead span{opacity:.7}
+.shead .sp{flex:1}
+.shead button{color:#fff}
+.stap{position:absolute;top:0;bottom:0;width:35%;z-index:2}
+.stap.l{left:0}.stap.r{right:0;width:65%}
+.sfoot{flex:none;display:flex;align-items:center;gap:14px;padding:10px 12px 14px;background:#000}
+.sfoot div{flex:1;height:44px;border:1px solid rgba(255,255,255,.6);border-radius:22px;display:flex;align-items:center;padding:0 16px;font-size:14px}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.300-9.200C1.500 8 3.400 4.500 7 4.500c2 0 3.600 1.100 5 3 1.400-1.900 3-3 5-3 3.600 0 5.500 3.500 4.300 6.800-1.800 4.600-9.300 9.200-9.300 9.200z"/></symbol>
+<symbol id="i-comment" viewBox="0 0 24 24"><path d="M20.500 12a8.500 8.500 0 1 0-3.600 6.900l3.600 1.100-1.100-3.400a8.400 8.400 0 0 0 1.100-4.600z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M21.500 3 10.500 13.500M21.500 3l-7 18-4-7.500L3 9.500 21.500 3z"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-5.500L5 21V3h14v18z"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="19" cy="12" r="1.600"/></g></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" stroke-width="2.200"/></symbol>
+<symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" stroke-width="2.600"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.500 12 3l9 7.500V21h-6v-6H9v6H3V10.500z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4.500 4.500"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-reels" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.500h18M8 3l3 5.500M14 3l3 5.500"/><path d="M10 12v5.500l5-2.750L10 12z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.500 2h-15L6 16zM10 21h4"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+<symbol id="i-tagged" viewBox="0 0 24 24"><path d="M5 6h4l3-3 3 3h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/><circle cx="12" cy="11.500" r="2.300"/><path d="M7.500 20.500c.6-2.600 2.300-4 4.500-4s3.900 1.400 4.500 4"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1" stroke-width="2"/></symbol>
+<symbol id="i-addp" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c.7-3.600 3.400-5.500 7-5.500 1.200 0 2.300.2 3.300.6M18 13v7M14.500 16.500h7"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="3" fill="currentColor" stroke="none"/><path d="M8 4.500h9.500a3 3 0 0 1 3 3V17" stroke-width="2"/></symbol>
+<symbol id="i-reelf" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" stroke="none"/><path d="M10 9.500v6.500l5.500-3.250L10 9.500z" fill="rgba(0,0,0,.6)" stroke="none"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M14.500 3l6.500 6.500-2 .8-3.500 3.500.3 4.700L12 14.700 5 21.500l-.5-.5L11.300 14 7.500 10.200l4.700.3 3.500-3.500.8-4z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500" fill="currentColor" stroke="none"/><circle cx="16.500" cy="16" r="2.500" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></symbol>
+<symbol id="i-mut" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9.500l5 5M22 9.500l-5 5"/></symbol>
+<symbol id="i-play" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" stroke="#f7db9b" stroke-width="1.500"/><path d="M18 14.500v15l12-7.500-12-7.500z" fill="#f7db9b" stroke="none"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke-width="2.200"/></symbol>
+</svg>
+
+
+<div class="phone">
+  <section class="view on" id="profile">
+    <header class="top"><svg class="ic"><use href="#i-back"/></svg><h1>braugroup</h1><svg class="ic"><use href="#i-bell"/></svg><svg class="ic"><use href="#i-more"/></svg></header>
+    <div class="scroll" id="profScroll">
+      <div class="head">
+        <div class="ava" style="width:86px;height:86px"><img src="assets/avatar.png" alt="Brau Group"></div>
+        <div><div class="name">Brau Group | Luxury Real Estate</div>
+          <div class="stats"><div><b>29</b><span>publicaciones</span></div><div><b>98</b><span>seguidores</span></div><div><b>6</b><span>seguidos</span></div></div></div>
+      </div>
+      <div class="bio">Curated Real Estate.<br>Worldwide properties.<br>Spain | Andorra | Colombia<br><a href="https://braugroup.com" target="_blank" rel="noopener"><svg class="ic" style="width:15px;height:15px"><use href="#i-link"/></svg>braugroup.com</a></div>
+      <div class="btns"><button class="pri">Seguir</button><button>Mensaje</button><button class="sq"><svg class="ic" style="width:16px;height:16px"><use href="#i-addp"/></svg></button></div>
+      <div class="hls" id="hls"></div>
+      <div class="tabs"><div class="on"><svg class="ic"><use href="#i-grid"/></svg></div><div><svg class="ic"><use href="#i-reels"/></svg></div><div><svg class="ic"><use href="#i-tagged"/></svg></div></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <nav class="nav"><svg class="ic"><use href="#i-home"/></svg><svg class="ic"><use href="#i-search"/></svg><svg class="ic"><use href="#i-plus"/></svg><svg class="ic"><use href="#i-reels"/></svg><div class="ava" style="width:26px;height:26px"><img src="assets/avatar.png" alt=""></div></nav>
+  </section>
+
+  <section class="view" id="post">
+    <header class="top"><button data-back aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button><div class="mid"><small>BRAUGROUP</small><b>Publicaciones</b></div></header>
+    <div class="scroll" id="postScroll">
+      <div class="phead"><div class="ava" style="width:32px;height:32px"><img src="assets/avatar.png" alt=""></div><div class="u"><b>braugroup</b><span>España · Andorra · Colombia</span></div><svg class="ic"><use href="#i-more"/></svg></div>
+      <div class="media"><div class="track" id="track"></div><div class="count" id="count"></div><div class="dots" id="dots"></div>
+        <button class="arrow l" id="prev" aria-label="Anterior"><svg><use href="#i-back"/></svg></button><button class="arrow r" id="next" aria-label="Siguiente"><svg><use href="#i-fwd"/></svg></button></div>
+      <div class="acts"><div class="a"><svg class="ic"><use href="#i-heart"/></svg><span id="pl"></span></div><div class="a"><svg class="ic"><use href="#i-comment"/></svg><span id="pc"></span></div><div class="a"><svg class="ic"><use href="#i-share"/></svg><span id="ps"></span></div><div class="sp"></div><svg class="ic"><use href="#i-bookmark"/></svg></div>
+      <div class="cap" id="pcap"></div>
+      <div class="meta" id="pcm"></div><div class="meta date" id="pdate"></div>
+    </div>
+    <nav class="nav"><svg class="ic"><use href="#i-home"/></svg><svg class="ic"><use href="#i-search"/></svg><svg class="ic"><use href="#i-plus"/></svg><svg class="ic"><use href="#i-reels"/></svg><div class="ava" style="width:26px;height:26px"><img src="assets/avatar.png" alt=""></div></nav>
+  </section>
+
+  <section class="view" id="reel">
+    <div class="stage" id="stage">
+      <div class="rtop"><button data-back aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button><b>Reels</b></div>
+      <div class="shade"></div>
+      <div class="mute" id="mute"><svg><use id="muteIcon" href="#i-mut"/></svg></div>
+      <div class="racts"><div><svg class="ic"><use href="#i-heart"/></svg><span id="rl"></span></div><div><svg class="ic"><use href="#i-comment"/></svg><span id="rc"></span></div><div><svg class="ic"><use href="#i-share"/></svg><span id="rs"></span></div><svg class="ic" style="width:24px;height:24px"><use href="#i-more"/></svg></div>
+      <div class="rinfo" id="rinfo"><div class="ru"><div class="ava" style="width:32px;height:32px"><img src="assets/avatar.png" alt=""></div><b>braugroup</b><span>Seguir</span></div><div class="cap" id="rcap"></div><div class="aud"><svg><use href="#i-music"/></svg>braugroup · Audio original</div></div>
+    </div>
+    <nav class="nav dark"><svg class="ic"><use href="#i-home"/></svg><svg class="ic"><use href="#i-search"/></svg><svg class="ic"><use href="#i-plus"/></svg><svg class="ic"><use href="#i-reels"/></svg><div class="ava" style="width:26px;height:26px"><img src="assets/avatar.png" alt=""></div></nav>
+  </section>
+
+  <section class="view" id="story">
+    <div class="sbox">
+      <img id="simg" alt="">
+      <div class="sbars" id="sbars"></div>
+      <div class="shead"><div class="ava" style="width:32px;height:32px"><img src="assets/avatar.png" alt=""></div><b id="sname"></b><span>1 sem</span><div class="sp"></div><button data-back aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+      <div class="stap l" id="sprev"></div><div class="stap r" id="snext"></div>
+    </div>
+    <div class="sfoot"><div>Enviar mensaje</div><svg class="ic"><use href="#i-heart"/></svg><svg class="ic"><use href="#i-share"/></svg></div>
+  </section>
+</div>
+<div class="tag">Prototipo · Brau Group × Omónimo</div>
+<script>
+const A="assets/";
+const POSTS={"1": {"t": "c", "n": 6, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Peñíscola, costa de Castellón. Aquí empezó a construir la familia Brau hace más de 50 años, y aquí están 2.000 de las viviendas que ha entregado.\n\nBrau Group atiende con cita en España, Andorra y Colombia."}, "2": {"t": "r", "l": "342", "c": "18", "s": "41", "cap": "Paseo Marítimo de Peñíscola, primera línea. Más de 2.000 viviendas de esta costa llevan la firma de la familia Brau.\n\nBrau Group. España, Andorra, Colombia."}, "3": {"t": "c", "n": 2, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Gaspar Brau, Jennifer Lamadrid, Jose Redorat, Héctor Gutiérrez, José Manuel Souto y Camilo Acosta. El equipo que acompaña cada proceso en Brau Group.\n\nAtención con cita, por mensaje directo."}, "4": {"t": "r", "l": "342", "c": "18", "s": "41", "cap": "Oficinas de Brau Group en España, Andorra y Colombia. Un mismo equipo en los tres países.\n\nVisitas con cita, por mensaje directo."}, "5": {"t": "c", "n": 6, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Les Escaldes, Andorra. En la sede de Brau Group hay una biblioteca de piso a techo y un mural en el cielo raso.\n\nVisitas con cita, por mensaje directo."}, "6": {"t": "c", "n": 5, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "La llave correcta.\n\nEl concepto con el que trabaja Brau Group: conocer primero cómo vive usted y después seleccionar la propiedad."}, "7": {"t": "c", "n": 8, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Suelo, inversión, venta y posventa. Los cuatro frentes que Brau Group atiende con un mismo equipo.\n\nConsultas por mensaje directo."}, "8": {"t": "c", "n": 11, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Cayetana Villas, Cartagena de Indias. 54 villas de inspiración balear, con piscinas de horizonte infinito y ventanales de piso a techo.\n\nVisitas privadas con cita, por mensaje directo."}, "9": {"t": "c", "n": 7, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Cuatro perfiles de cliente y una misma forma de elegir. Brau acompaña a quien busca entorno, legado familiar, inversión en un país nuevo o privacidad.\n\nConversaciones privadas por mensaje directo."}, "10": {"t": "r", "l": "342", "c": "18", "s": "41", "cap": "Una mano sobre el muro. Materiales, luz, calle e historia: lo que Brau revisa en una casa antes de aceptarla en su portafolio.\n\nVisitas privadas con cita."}, "11": {"t": "c", "n": 7, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Andorra en cinco datos. Tipos vigentes en 2026 y las reglas para comprar sin ser residente.\n\nSegunda entrega de The Private Brief."}, "12": {"t": "r", "l": "342", "c": "18", "s": "41", "cap": "Camino de cipreses, la casa al fondo. Si en la vida que sueña para el 2027 hay una casa así, conversemos.\n\nPor mensaje directo."}, "13": {"t": "c", "n": 11, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Proyecto Lissboa, Las Palmas, Antioquia. Plaza comercial, oficinas y viviendas campestres construidas sobre la ladera.\n\nRespaldado por Brau, CH2, FIGO, ITL Group y Urvia. Información por mensaje directo."}, "14": {"t": "c", "n": 6, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Cinco pasos, de la conversación privada al cierre y la posventa. Así es un proceso con Brau Group.\n\nEmpieza por mensaje directo."}, "15": {"t": "c", "n": 3, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Un sobre, un dossier confidencial y tres propiedades adentro. Es lo que recibe cada cliente después de la primera conversación.\n\nBrau Group."}, "16": {"t": "r", "l": "342", "c": "18", "s": "41", "cap": "Parte del portafolio de Brau Group nunca llega a esta cuenta.\n\nSe comparte en privado, por mensaje directo."}, "17": {"t": "c", "n": 7, "l": "186", "c": "12", "s": "8", "d": "3 de noviembre", "cap": "Valor a diez años, impuestos y moneda. Las tres cuentas que Brau hace antes de recomendar una propiedad.\n\nPrimera entrega de The Private Counsel."}, "18": {"t": "r", "l": "342", "c": "18", "s": "41", "cap": "Brau Group trabaja con un número limitado de clientes y asigna una persona a cada proceso.\n\nPara iniciar el suyo, escríbanos por mensaje directo.", "v": true}};
+const ORDER=[18,17,16,15,13,14,12,11,10,9,8,7,6,5,4,3,2,1];
+const HLS=["Objetivo principal","Objetivo específico 1","Objetivo específico 2","Objetivo específico 3"];
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const first=s=>{const m=s.match(/^[^\n]*?\.(?=\s)/);return m?m[0]:s.split("\n")[0]};
+function setCap(el,p,user,box){
+  let open=false;
+  const draw=()=>{el.innerHTML=(user?"<b>braugroup</b> ":"")+(open?esc(p.cap):esc(first(p.cap))+' <span class="more">… más</span>');if(box)box.classList.toggle("open",open)};
+  el.onclick=e=>{e.stopPropagation();open=!open;draw()};draw();
+}
+ORDER.forEach(n=>{const p=POSTS[n];const b=document.createElement("button");b.className="tile";b.style.backgroundImage=`url(${A}t${n}.jpg)`;b.setAttribute("aria-label","Post "+n);
+  b.innerHTML=`<svg><use href="#${p.t==="c"?"i-car":"i-reelf"}"/></svg>`;
+  b.onclick=()=>{location.hash="#/p/"+n};$("grid").appendChild(b)});
+HLS.forEach((h,i)=>{const d=document.createElement("div");d.className="hl";d.innerHTML=`<i></i>${h.replace("Objetivo ","Objetivo<br>")}`;d.onclick=()=>{location.hash="#/h/"+(i+1)};$("hls").appendChild(d)});
+let cur=null;
+const track=$("track");
+function setIdx(){const p=cur;if(!p||p.t!=="c")return;const i=Math.round(track.scrollLeft/track.clientWidth);$("count").textContent=(i+1)+"/"+p.n;[...$("dots").children].forEach((d,k)=>d.classList.toggle("on",k===i));$("prev").style.visibility=i>0?"visible":"hidden";$("next").style.visibility=i<p.n-1?"visible":"hidden";return i}
+track.addEventListener("scroll",()=>requestAnimationFrame(setIdx));
+const go=d=>track.scrollBy({left:d*track.clientWidth,behavior:"smooth"});
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")location.hash="";if($("post").classList.contains("on")){if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)}if($("story").classList.contains("on")){if(e.key==="ArrowRight")sgo(1);if(e.key==="ArrowLeft")sgo(-1)}});
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=e=>{e.stopPropagation();location.hash=""});
+function clearReel(){$("stage").querySelectorAll("video,img.poster").forEach(n=>{if(n.pause)n.pause();n.remove()})}
+let profTop=0;
+function show(id){const was=document.querySelector(".view.on");if(was&&was.id==="profile")profTop=$("profScroll").scrollTop;document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===id));if(id==="profile")$("profScroll").scrollTop=profTop}
+// historias destacadas
+let sIdx=0,sTimer=null;
+function sShow(i){sIdx=i;$("simg").src=`${A}h${i}.jpg`;$("simg").alt=HLS[i-1];$("sname").textContent=HLS[i-1];
+  $("sbars").innerHTML=HLS.map((_,k)=>`<i class="${k<i-1?"done":""}"><b></b></i>`).join("");
+  const b=$("sbars").children[i-1].firstChild;b.style.transition="none";b.style.width="0";requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition="width 6s linear";b.style.width="100%"}));
+  clearTimeout(sTimer);sTimer=setTimeout(()=>sgo(1),6000)}
+function sgo(d){const n=sIdx+d;if(n<1){sShow(1);return}if(n>HLS.length){location.hash="";return}location.replace("#/h/"+n)}
+$("sprev").onclick=()=>sgo(-1);$("snext").onclick=()=>sgo(1);
+function route(){
+  clearReel();clearTimeout(sTimer);
+  const h=location.hash.match(/^#\/h\/(\d)$/);
+  if(h&&HLS[h[1]-1]){show("story");sShow(+h[1]);return}
+  const m=location.hash.match(/^#\/p\/(\d+)$/);
+  if(!m||!POSTS[m[1]]){cur=null;show("profile");return}
+  const n=+m[1],p=POSTS[n];cur=p;
+  if(p.t==="c"){
+    track.innerHTML="";$("dots").innerHTML="";
+    for(let i=1;i<=p.n;i++){const im=new Image();im.src=`${A}p${n}_${i}.jpg`;im.alt=`Post ${n}, lámina ${i}`;im.draggable=false;if(i>2)im.loading="lazy";track.appendChild(im);$("dots").appendChild(document.createElement("i"))}
+    $("pl").textContent=p.l;$("pc").textContent=p.c;$("ps").textContent=p.s;$("pcm").textContent=`Ver los ${p.c} comentarios`;$("pdate").textContent=p.d;
+    setCap($("pcap"),p,true);show("post");track.scrollLeft=0;$("postScroll").scrollTop=0;setIdx();
+  }else{
+    $("rl").textContent=p.l;$("rc").textContent=p.c;$("rs").textContent=p.s;setCap($("rcap"),p,false,$("rinfo"));
+    const st=$("stage");
+    if(p.v){const v=document.createElement("video");v.src=`${A}r${n}.mp4`;v.poster=`${A}r${n}.jpg`;v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.setAttribute("playsinline","");st.prepend(v);v.play().catch(()=>{})}
+    else{const im=new Image();im.className="poster";im.src=`${A}r${n}.jpg`;st.prepend(im)}
+    show("reel");
+  }
+}
+$("stage").addEventListener("click",()=>{const v=$("stage").querySelector("video");if(!v)return;v.muted=!v.muted;if(v.paused)v.play();$("muteIcon").setAttribute("href",v.muted?"#i-mut":"#i-snd");const m=$("mute");m.classList.add("show");clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove("show"),700)});
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
